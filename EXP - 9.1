@@ -1,0 +1,83 @@
+Step 1: Create a Simple React App
+
+Example content for src/App.js:
+
+import React from "react";
+
+function App() {
+  return (
+    <div style={{ textAlign: "center", marginTop: "100px" }}>
+      <h1>🚀 React App Dockerized with Multi-Stage Build</h1>
+      <p>Served using Nginx</p>
+    </div>
+  );
+}
+
+export default App;
+
+🧾 Step 2: Create the .dockerignore File
+
+This ensures that unnecessary files (like node_modules or local configs) are not copied into the image.
+
+node_modules
+build
+Dockerfile
+.dockerignore
+.git
+.gitignore
+README.md
+
+🐳 Step 3: Create the Multi-Stage Dockerfile
+# ---------- Stage 1: Build React App ----------
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy all project files and build the app
+COPY . .
+RUN npm run build
+
+
+# ---------- Stage 2: Serve with Nginx ----------
+FROM nginx:alpine
+
+# Copy built React files from build stage to Nginx public directory
+COPY --from=build /app/build /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Default Nginx start command
+CMD ["nginx", "-g", "daemon off;"]
+
+⚡ Step 4: Build the Docker Image
+
+Run the following command in your project root:
+
+docker build -t react-docker-app .
+
+
+This will:
+
+Build your React app inside Node.js.
+
+Copy only the optimized /build folder into an Nginx container.
+
+▶️ Step 5: Run the Container
+docker run -d -p 80:80 react-docker-app
+
+
+Now visit http://localhost
+ in your browser.
+
+You should see your React app served by Nginx ✅
+
+📏 Step 6: Verify Image Size
+
+Compare your image with one built using Node.js only:
+
+docker images
